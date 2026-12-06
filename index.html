@@ -129,6 +129,7 @@
       border-top: 1px solid var(--border-subtle);
       font-size: 11px;
       color: var(--text-muted);
+      line-height: 1.7;
     }
 
     .main-content {
@@ -458,7 +459,8 @@
     .loading-text { font-size: 12px; color: var(--accent); margin-top: 8px; display: none; }
 
     /* ================= SECOND SCREEN DISPLAY ================= */
-    body.display-mode { background: #000; overflow: hidden; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
+    body.display-mode { background: #000; overflow: hidden; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; cursor: none; }
+    body.display-mode.show-cursor { cursor: default; }
     #secondScreenStage { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; position: relative; background: #000; }
     #secondScreenImg { width: 100%; height: 100%; object-fit: contain; }
     #secondScreenEmpty { color: var(--text-secondary); text-align: center; font-size: 14px; }
@@ -474,9 +476,10 @@
       font-size: 12.5px;
       backdrop-filter: blur(8px);
       z-index: 50;
+      cursor: pointer;
     }
 
-    /* ================= MOBILE REMOTE (SPASI TOMBOL DIRAPATKAN KE ATAS) ================= */
+    /* ================= MOBILE REMOTE ================= */
     body.remote-mode {
       background-color: var(--bg-base);
       min-height: 100dvh;
@@ -502,7 +505,6 @@
       gap: 7px;
     }
 
-    /* 1. PALING ATAS: Info Halaman & File */
     .remote-top-bar {
       margin-top: 12px;
       background: var(--bg-surface);
@@ -531,7 +533,6 @@
       flex-shrink: 0;
     }
 
-    /* 2. TENGAH: Preview HD */
     .remote-preview-box {
       margin-top: 12px;
       width: 100%;
@@ -568,7 +569,6 @@
     }
     .remote-preview-blackout.active { display: flex; }
 
-    /* 3. BAWAH: Tombol Rapat Tepat di Bawah Preview */
     .remote-controls-area {
       margin-top: 14px;
       display: flex;
@@ -652,7 +652,8 @@
 
       <div class="sidebar-footer">
         Pintasan:<br>
-        <strong style="color: var(--text-secondary);">← / →</strong> Slide &nbsp;•&nbsp; <strong style="color: var(--text-secondary);">B</strong> Layar Hitam
+        <strong style="color: var(--text-secondary);">← / →</strong> Slide<br>
+        <strong style="color: var(--text-secondary);">B</strong> Layar Hitam &nbsp;•&nbsp; <strong style="color: var(--text-secondary);">F</strong> Fullscreen
       </div>
     </aside>
 
@@ -698,7 +699,7 @@
                   <line x1="12" y1="3" x2="12" y2="15"/>
                 </svg>
                 <h4>Pilih atau seret file presentasi</h4>
-                <span>Mendukung <strong>PDF</strong> (paling akurat), <strong>PPTX</strong>, dan <strong>Gambar</strong></span>
+                <span>Mendukung <strong>PDF</strong>, <strong>PPTX</strong>, dan <strong>Gambar</strong></span>
                 <div id="fileLoader" class="loading-text">Memproses file...</div>
               </div>
             </div>
@@ -748,8 +749,8 @@
           </div>
 
           <div class="dual-screen-box">
-            <h5>Layar Kedua (Proyektor)</h5>
-            <p>Tampilkan slide bersih penuh di layar eksternal.</p>
+            <h5>Layar Kedua (Proyektor / Videotron)</h5>
+            <p>Buka tampilan slide bersih, lalu tekan tombol <strong>F</strong> untuk Fullscreen.</p>
             <button id="btnSecondScreen" class="btn btn-primary" style="width: 100%; justify-content: center;">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
               Buka di Layar Kedua
@@ -767,7 +768,7 @@
       <div id="secondScreenEmpty">Menunggu slide dari layar utama...</div>
       <div id="secondBlackout" class="blackout-overlay"></div>
     </div>
-    <button id="btnTriggerSecondFS" class="fs-prompt-btn">Klik untuk Fullscreen</button>
+    <button id="btnTriggerSecondFS" class="fs-prompt-btn">Tekan F atau Klik untuk Fullscreen</button>
   </div>
 
   <!-- VIEW 3: MOBILE REMOTE -->
@@ -832,7 +833,7 @@
     }
 
     // =========================================================================
-    // HELPER PARSER XML PPTX (GRADIEN, SHAPE GEOMETRY, ALIGNMENT, WARNA, FOTO)
+    // HELPER PARSER XML PPTX
     // =========================================================================
     function getByLocalName(parent, localName) {
       if (!parent) return [];
@@ -996,7 +997,6 @@
       const xmlText = await zip.files[xmlPath].async('text');
       const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
 
-      // 1. Background
       const bg = getByLocalName(doc, 'bg')[0];
       if (bg) {
         const blipFill = getByLocalName(bg, 'blipFill')[0];
@@ -1016,7 +1016,6 @@
         }
       }
 
-      // 2. Elemen Visual
       const spTree = getByLocalName(doc, 'spTree')[0];
       if (!spTree) return;
 
@@ -1189,7 +1188,6 @@
       return y + lineHeight;
     }
 
-    // Preview HD (960px, kualitas 0.85) agar jernih di layar HP
     function createMobilePreviewThumbnail(dataUrl) {
       return new Promise((resolve) => {
         const img = new Image();
@@ -1502,23 +1500,25 @@
         updateSlideUI();
       }
 
-      document.getElementById('btnPrev').addEventListener('click', prevSlide);
-      document.getElementById('btnNext').addEventListener('click', nextSlide);
-      document.getElementById('btnBlackout').addEventListener('click', toggleBlackout);
-
-      document.getElementById('btnFullscreen').addEventListener('click', () => {
+      function togglePrimaryFullscreen() {
         if (!document.fullscreenElement) {
           slideViewport.requestFullscreen().catch(err => alert('Fullscreen diblokir browser: ' + err.message));
         } else {
           document.exitFullscreen();
         }
-      });
+      }
+
+      document.getElementById('btnPrev').addEventListener('click', prevSlide);
+      document.getElementById('btnNext').addEventListener('click', nextSlide);
+      document.getElementById('btnBlackout').addEventListener('click', toggleBlackout);
+      document.getElementById('btnFullscreen').addEventListener('click', togglePrimaryFullscreen);
 
       document.addEventListener('keydown', (e) => {
         if (activeDeckIndex === -1) return;
         if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
         else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
         else if (e.key.toLowerCase() === 'b') { toggleBlackout(); }
+        else if (e.key.toLowerCase() === 'f') { togglePrimaryFullscreen(); }
       });
 
       document.getElementById('btnSecondScreen').addEventListener('click', async () => {
@@ -1533,7 +1533,8 @@
             }
           }
         } catch (err) {}
-        window.open(displayUrl, 'PresentationSecondScreen', windowFeatures);
+        const win = window.open(displayUrl, 'PresentationSecondScreen', windowFeatures);
+        if (win) win.focus();
         setTimeout(() => updateSlideUI(), 600);
       });
 
@@ -1619,7 +1620,7 @@
     }
 
     // =========================================================================
-    // 2. LOGIKA SECOND SCREEN DISPLAY
+    // 2. LOGIKA SECOND SCREEN DISPLAY (DENGAN SHORTCUT "F" & AUTO-HIDE KURSOR)
     // =========================================================================
     function initSecondScreenDisplay() {
       document.getElementById('hostApp').style.display = 'none';
@@ -1645,12 +1646,38 @@
         }
       };
 
-      fsBtn.addEventListener('click', () => {
-        document.documentElement.requestFullscreen().then(() => { fsBtn.style.display = 'none'; }).catch(() => {});
+      function toggleSecondFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().then(() => {
+            fsBtn.style.display = 'none';
+          }).catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+
+      fsBtn.addEventListener('click', toggleSecondFullscreen);
+
+      // Shortcut keyboard langsung di jendela layar kedua (F = Fullscreen, B = Blackout lokal)
+      document.addEventListener('keydown', (e) => {
+        if (e.key.toLowerCase() === 'f') {
+          e.preventDefault();
+          toggleSecondFullscreen();
+        }
       });
 
       document.addEventListener('fullscreenchange', () => {
         fsBtn.style.display = document.fullscreenElement ? 'none' : 'block';
+      });
+
+      // Tampilkan kursor sebentar hanya saat mouse digerakkan, lalu sembunyikan otomatis agar bersih di videotron
+      let cursorTimer;
+      document.addEventListener('mousemove', () => {
+        document.body.classList.add('show-cursor');
+        clearTimeout(cursorTimer);
+        cursorTimer = setTimeout(() => {
+          document.body.classList.remove('show-cursor');
+        }, 1800);
       });
     }
 
