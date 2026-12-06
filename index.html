@@ -2,18 +2,18 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Workspace Studio — Modular Utility Hub</title>
   
-  <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <!-- Libraries via CDN (PeerJS for WebRTC, QRCode.js, PDF.js) -->
+  <!-- Libraries: PeerJS, QRCode, PDF.js, JSZip (untuk PPTX) -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
   <style>
     :root {
@@ -25,22 +25,19 @@
       --text-primary: #ECEEF2;
       --text-secondary: #9499A6;
       --text-muted: #636875;
-      --accent: #8AA89E;         /* Muted Sage - Elegan & Tenang */
+      --accent: #8AA89E;
       --accent-hover: #9EBDB3;
       --accent-soft: rgba(138, 168, 158, 0.14);
       --danger: #D97777;
+      --warning: #E0A96D;
       --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 16px;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    body {
+    html, body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-base);
       color: var(--text-primary);
@@ -49,20 +46,16 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ================= LAYOUT UTAMA (DESKTOP WORKSPACE) ================= */
-    .app-shell {
-      display: flex;
-      min-height: 100vh;
-    }
+    /* ================= HOST WORKSPACE LAYOUT ================= */
+    .app-shell { display: flex; min-height: 100vh; }
 
-    /* Sidebar Modular */
     .sidebar {
-      width: 250px;
+      width: 240px;
       background-color: var(--bg-surface);
       border-right: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
-      padding: 24px 16px;
+      padding: 22px 14px;
       flex-shrink: 0;
     }
 
@@ -70,9 +63,9 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 0 10px 24px;
+      padding: 0 10px 20px;
       border-bottom: 1px solid var(--border-subtle);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .brand-icon {
@@ -88,17 +81,8 @@
       font-size: 15px;
     }
 
-    .brand-text h1 {
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-
-    .brand-text span {
-      font-size: 11px;
-      color: var(--text-muted);
-      display: block;
-    }
+    .brand-text h1 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+    .brand-text span { font-size: 11px; color: var(--text-muted); display: block; }
 
     .nav-label {
       font-size: 11px;
@@ -110,12 +94,7 @@
       font-weight: 500;
     }
 
-    .nav-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .nav-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
 
     .nav-item {
       display: flex;
@@ -131,21 +110,9 @@
       border: 1px solid transparent;
     }
 
-    .nav-item:hover {
-      background-color: rgba(255, 255, 255, 0.03);
-      color: var(--text-primary);
-    }
-
-    .nav-item.active {
-      background-color: var(--accent-soft);
-      color: var(--accent);
-      border-color: rgba(138, 168, 158, 0.2);
-    }
-
-    .nav-item.disabled {
-      opacity: 0.45;
-      cursor: default;
-    }
+    .nav-item:hover { background-color: rgba(255, 255, 255, 0.03); color: var(--text-primary); }
+    .nav-item.active { background-color: var(--accent-soft); color: var(--accent); border-color: rgba(138, 168, 158, 0.2); }
+    .nav-item.disabled { opacity: 0.45; cursor: default; }
 
     .badge-soon {
       margin-left: auto;
@@ -160,44 +127,35 @@
       margin-top: auto;
       padding: 14px 12px 0;
       border-top: 1px solid var(--border-subtle);
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-muted);
     }
 
-    /* Main Content */
+    /* Main Content - Locked Width to Prevent Zoom/Shift */
     .main-content {
       flex: 1;
-      padding: 32px 40px;
-      max-width: 1360px;
+      padding: 26px 32px;
+      max-width: 1420px;
+      width: 100%;
       margin: 0 auto;
     }
 
     .page-header {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 28px;
+      align-items: center;
+      margin-bottom: 22px;
       gap: 16px;
       flex-wrap: wrap;
     }
 
-    .page-header h2 {
-      font-size: 22px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-    }
+    .page-header h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+    .page-header p { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
 
-    .page-header p {
-      font-size: 13.5px;
-      color: var(--text-secondary);
-      margin-top: 4px;
-    }
-
-    /* Grid Workspace */
     .workspace-grid {
       display: grid;
-      grid-template-columns: 1.55fr 1fr;
-      gap: 24px;
+      grid-template-columns: minmax(0, 1.65fr) 330px;
+      gap: 22px;
       align-items: start;
     }
 
@@ -205,62 +163,21 @@
       background-color: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
-      padding: 22px;
+      padding: 20px;
     }
 
     .card-title {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
       color: var(--text-primary);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
     }
 
-    /* Upload Zone */
-    .drop-zone {
-      border: 1.5px dashed rgba(255, 255, 255, 0.14);
-      border-radius: var(--radius-md);
-      padding: 36px 20px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      background-color: rgba(255, 255, 255, 0.015);
-    }
-
-    .drop-zone:hover, .drop-zone.dragover {
-      border-color: var(--accent);
-      background-color: var(--accent-soft);
-    }
-
-    .drop-zone svg {
-      color: var(--accent);
-      margin-bottom: 10px;
-    }
-
-    .drop-zone h4 {
-      font-size: 14px;
-      font-weight: 500;
-      margin-bottom: 4px;
-    }
-
-    .drop-zone span {
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    /* Slide Preview Stage */
-    .stage-wrapper {
-      display: none;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .stage-wrapper.active {
-      display: flex;
-    }
-
+    /* Fixed 16:9 Stage (Tidak Akan Nge-zoom/Berubah Ukuran Saat File Masuk) */
     .slide-viewport {
       position: relative;
       width: 100%;
@@ -278,8 +195,36 @@
       width: 100%;
       height: 100%;
       object-fit: contain;
+      display: block;
       user-select: none;
     }
+
+    /* Empty State / Drop Overlay di dalam Stage Tetap */
+    .stage-drop-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      cursor: pointer;
+      background: rgba(17, 18, 21, 0.92);
+      transition: background 0.2s ease;
+      z-index: 5;
+    }
+
+    .stage-drop-overlay:hover, .stage-drop-overlay.dragover {
+      background: rgba(24, 28, 30, 0.96);
+      outline: 1.5px dashed var(--accent);
+      outline-offset: -12px;
+    }
+
+    .stage-drop-overlay.hidden { display: none; }
+    .stage-drop-overlay svg { color: var(--accent); margin-bottom: 10px; }
+    .stage-drop-overlay h4 { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+    .stage-drop-overlay span { font-size: 12px; color: var(--text-secondary); max-width: 420px; }
 
     .blackout-overlay {
       position: absolute;
@@ -292,11 +237,9 @@
       font-size: 12px;
       letter-spacing: 0.06em;
       text-transform: uppercase;
+      z-index: 10;
     }
-
-    .blackout-overlay.active {
-      display: flex;
-    }
+    .blackout-overlay.active { display: flex; }
 
     /* Controls Bar */
     .controls-bar {
@@ -304,56 +247,32 @@
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
+      margin-top: 14px;
     }
 
-    .btn-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .btn-group { display: flex; align-items: center; gap: 8px; }
 
-    button {
-      font-family: inherit;
-      cursor: pointer;
-      border: none;
-      outline: none;
-      transition: all 0.18s ease;
-    }
+    button { font-family: inherit; cursor: pointer; border: none; outline: none; transition: all 0.18s ease; }
 
     .btn {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 9px 14px;
+      gap: 7px;
+      padding: 8px 13px;
       border-radius: var(--radius-sm);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 500;
       background-color: var(--bg-elevated);
       color: var(--text-primary);
       border: 1px solid var(--border-subtle);
     }
 
-    .btn:hover:not(:disabled) {
-      background-color: #282C35;
-      border-color: rgba(255, 255, 255, 0.16);
-    }
+    .btn:hover:not(:disabled) { background-color: #282C35; border-color: rgba(255, 255, 255, 0.16); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    .btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background-color: var(--accent);
-      color: #111315;
-      font-weight: 600;
-      border-color: transparent;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background-color: var(--accent-hover);
-    }
+    .btn-primary { background-color: var(--accent); color: #111315; font-weight: 600; border-color: transparent; }
+    .btn-primary:hover:not(:disabled) { background-color: var(--accent-hover); }
 
     .btn-active-danger {
       background-color: rgba(217, 119, 119, 0.18);
@@ -361,60 +280,128 @@
       border-color: rgba(217, 119, 119, 0.4);
     }
 
-    .slide-counter {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      padding: 0 8px;
-    }
+    .slide-counter { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--text-secondary); padding: 0 6px; }
 
     /* Thumbnails Strip */
     .thumb-strip {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       overflow-x: auto;
-      padding-bottom: 6px;
+      margin-top: 14px;
+      padding-bottom: 4px;
+      min-height: 54px;
     }
-
-    .thumb-strip::-webkit-scrollbar {
-      height: 5px;
-    }
-
-    .thumb-strip::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.12);
-      border-radius: 10px;
-    }
+    .thumb-strip::-webkit-scrollbar { height: 5px; }
+    .thumb-strip::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 10px; }
 
     .thumb-item {
-      flex: 0 0 96px;
+      flex: 0 0 88px;
       aspect-ratio: 16 / 9;
       border-radius: 6px;
       overflow: hidden;
       border: 2px solid transparent;
-      opacity: 0.55;
+      opacity: 0.5;
       cursor: pointer;
       background: #000;
-      position: relative;
+    }
+    .thumb-item img { width: 100%; height: 100%; object-fit: cover; }
+    .thumb-item.active { border-color: var(--accent); opacity: 1; }
+
+    /* Multi-Deck Queue (Antrean Banyak File / Room) */
+    .deck-manager {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
     }
 
-    .thumb-item img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+    .deck-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
     }
 
-    .thumb-item.active {
-      border-color: var(--accent);
-      opacity: 1;
+    .deck-header span {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
 
-    /* QR Remote Card */
-    .qr-panel {
+    .deck-list {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      text-align: center;
+      gap: 6px;
+      max-height: 185px;
+      overflow-y: auto;
     }
+
+    .deck-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .deck-item:hover { border-color: rgba(255, 255, 255, 0.18); }
+    .deck-item.active {
+      background: var(--accent-soft);
+      border-color: var(--border-active);
+    }
+
+    .deck-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .deck-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--bg-elevated);
+      color: var(--accent);
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .deck-name {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .deck-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .deck-del {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    .deck-del:hover { color: var(--danger); background: rgba(217, 119, 119, 0.12); }
+
+    /* QR Panel */
+    .qr-panel { display: flex; flex-direction: column; align-items: center; text-align: center; }
 
     .status-pill {
       display: inline-flex;
@@ -426,112 +413,64 @@
       background-color: var(--bg-elevated);
       color: var(--text-secondary);
       border: 1px solid var(--border-subtle);
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background-color: #E0A96D;
-    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background-color: var(--warning); }
 
     .status-pill.connected {
       color: var(--accent);
       border-color: var(--border-active);
       background-color: var(--accent-soft);
     }
-
-    .status-pill.connected .status-dot {
-      background-color: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
-    }
+    .status-pill.connected .status-dot { background-color: var(--accent); box-shadow: 0 0 8px var(--accent); }
 
     .qr-box {
       background: #F4F5F7;
-      padding: 16px;
+      padding: 14px;
       border-radius: var(--radius-md);
-      margin-bottom: 16px;
+      margin-bottom: 12px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 196px;
-      min-height: 196px;
     }
 
-    .qr-hint {
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      max-width: 270px;
-      margin-bottom: 14px;
-    }
+    .qr-hint { font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; }
+
+    .session-row { display: flex; gap: 6px; width: 100%; }
 
     .session-code {
+      flex: 1;
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
-      color: var(--text-muted);
+      color: var(--text-secondary);
       background: var(--bg-base);
-      padding: 6px 10px;
+      padding: 7px 9px;
       border-radius: 6px;
       border: 1px solid var(--border-subtle);
-      width: 100%;
-      word-break: break-all;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: left;
     }
 
     .dual-screen-box {
-      margin-top: 18px;
-      padding-top: 18px;
+      margin-top: 16px;
+      padding-top: 16px;
       border-top: 1px solid var(--border-subtle);
       width: 100%;
       text-align: left;
     }
+    .dual-screen-box h5 { font-size: 12.5px; font-weight: 600; margin-bottom: 5px; color: var(--text-primary); }
+    .dual-screen-box p { font-size: 11.5px; color: var(--text-secondary); margin-bottom: 10px; }
 
-    .dual-screen-box h5 {
-      font-size: 12.5px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: var(--text-primary);
-    }
+    .loading-text { font-size: 12.5px; color: var(--accent); margin-top: 10px; display: none; }
 
-    .dual-screen-box p {
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-bottom: 12px;
-    }
-
-    /* ================= MODE 2: SECOND SCREEN DISPLAY VIEW ================= */
-    body.display-mode {
-      background: #000;
-      overflow: hidden;
-      width: 100vw;
-      height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    #secondScreenStage {
-      width: 100vw;
-      height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      background: #000;
-    }
-
-    #secondScreenImg {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-
-    #secondScreenEmpty {
-      color: var(--text-secondary);
-      text-align: center;
-      font-size: 14px;
-    }
-
+    /* ================= SECOND SCREEN DISPLAY ================= */
+    body.display-mode { background: #000; overflow: hidden; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
+    #secondScreenStage { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; position: relative; background: #000; }
+    #secondScreenImg { width: 100%; height: 100%; object-fit: contain; }
+    #secondScreenEmpty { color: var(--text-secondary); text-align: center; font-size: 14px; }
     .fs-prompt-btn {
       position: fixed;
       bottom: 20px;
@@ -546,13 +485,13 @@
       z-index: 50;
     }
 
-    /* ================= MODE 3: MOBILE REMOTE CONTROLLER ================= */
+    /* ================= MOBILE REMOTE (TOP INFO -> PREVIEW -> BUTTONS) ================= */
     body.remote-mode {
       background-color: var(--bg-base);
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      padding: 20px;
+      padding: 14px 16px 20px;
       user-select: none;
     }
 
@@ -560,135 +499,166 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 16px;
+      padding-bottom: 10px;
       border-bottom: 1px solid var(--border-subtle);
     }
 
     .remote-status {
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--accent);
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
-    .remote-body {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 16px;
-      padding: 20px 0;
-    }
-
-    .remote-slide-info {
-      text-align: center;
+    /* 1. PALING ATAS: Halaman File & Info Deck */
+    .remote-top-bar {
+      margin-top: 12px;
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 20px;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
-    .remote-slide-info span {
-      font-size: 11px;
+    .remote-deck-meta {
+      min-width: 0;
+      text-align: left;
+    }
+
+    .remote-deck-meta span {
+      font-size: 10px;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--text-muted);
+      display: block;
     }
 
-    .remote-slide-info h2 {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 32px;
+    .remote-deck-meta strong {
+      font-size: 13px;
       font-weight: 500;
-      margin-top: 4px;
       color: var(--text-primary);
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .remote-page-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-active);
+      flex-shrink: 0;
+    }
+
+    /* 2. TENGAH: Preview Layar Presentasi */
+    .remote-preview-box {
+      margin-top: 12px;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #08090B;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .remote-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .remote-preview-empty {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .remote-preview-blackout {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      color: var(--danger);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .remote-preview-blackout.active { display: flex; }
+
+    /* 3. BAWAH: Tombol Kontrol */
+    .remote-controls-area {
+      margin-top: auto;
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .remote-main-controls {
       display: grid;
-      grid-template-columns: 1fr 1.35fr;
-      gap: 14px;
-      height: 210px;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 12px;
+      height: 135px;
     }
 
     .remote-btn-nav {
       border-radius: var(--radius-lg);
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 600;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 6px;
       background: var(--bg-surface);
       color: var(--text-primary);
       border: 1px solid var(--border-subtle);
     }
-
-    .remote-btn-nav:active {
-      transform: scale(0.97);
-    }
-
-    .remote-btn-next {
-      background: var(--accent);
-      color: #111315;
-      border: none;
-    }
+    .remote-btn-nav:active { transform: scale(0.97); }
+    .remote-btn-next { background: var(--accent); color: #111315; border: none; }
 
     .remote-secondary-controls {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
     }
 
     .remote-btn-sub {
-      padding: 15px;
+      padding: 13px;
       border-radius: var(--radius-md);
       background: var(--bg-surface);
       color: var(--text-secondary);
       border: 1px solid var(--border-subtle);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 500;
     }
+    .remote-btn-sub.active { background: rgba(217, 119, 119, 0.16); color: var(--danger); border-color: rgba(217, 119, 119, 0.4); }
 
-    .remote-btn-sub.active {
-      background: rgba(217, 119, 119, 0.16);
-      color: var(--danger);
-      border-color: rgba(217, 119, 119, 0.4);
-    }
-
-    /* Loader Overlay */
-    .loading-text {
-      font-size: 13px;
-      color: var(--accent);
-      margin-top: 10px;
-      display: none;
-    }
-
-    @media (max-width: 960px) {
-      .app-shell {
-        flex-direction: column;
-      }
-      .sidebar {
-        width: 100%;
-        border-right: none;
-        border-bottom: 1px solid var(--border-subtle);
-        padding: 16px;
-      }
-      .workspace-grid {
-        grid-template-columns: 1fr;
-      }
-      .main-content {
-        padding: 20px;
-      }
+    @media (max-width: 980px) {
+      .app-shell { flex-direction: column; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border-subtle); padding: 14px; }
+      .workspace-grid { grid-template-columns: 1fr; }
+      .main-content { padding: 18px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- ===================================================================== -->
-  <!-- VIEW 1: HOST WORKSPACE (TAMPILAN UTAMA DI PC / LAPTOP)                 -->
-  <!-- ===================================================================== -->
+  <!-- VIEW 1: HOST WORKSPACE -->
   <div id="hostApp" class="app-shell">
     <aside class="sidebar">
       <div class="brand">
@@ -705,7 +675,7 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
           Remote Presentation
         </li>
-        <li class="nav-item disabled" title="Siap ditambahkan di tahap berikutnya">
+        <li class="nav-item disabled">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
           Tambah Fitur Baru
           <span class="badge-soon">Next</span>
@@ -722,56 +692,69 @@
       <div class="page-header">
         <div>
           <h2>Remote Presentation</h2>
-          <p>Unggah slide PDF atau gambar, tampilkan fullscreen / layar kedua, dan kendalikan langsung dari HP.</p>
+          <p>Unggah banyak file sekaligus (PDF, PPTX, Gambar), pindah antar-deck instan, dan kendalikan dari HP.</p>
         </div>
         <div class="btn-group">
-          <button id="btnChangeFile" class="btn" style="display:none;">Ganti File Slide</button>
+          <button id="btnAddFiles" class="btn btn-primary">+ Tambah File / Deck</button>
         </div>
       </div>
 
       <div class="workspace-grid">
-        <!-- Kolom Kiri: Stage & Upload -->
+        <!-- Kolom Kiri: Fixed 16:9 Stage + Multi-Deck List -->
         <div class="card">
           <div class="card-title">
-            <span>Layar Presentasi</span>
-            <span id="fileNameLabel" style="font-size: 12px; color: var(--text-muted); font-weight: 400;">Belum ada file</span>
+            <span id="activeDeckTitle">Layar Presentasi (16:9 Tetap)</span>
+            <span id="fileStatusBadge" style="font-size: 12px; color: var(--text-muted); font-weight: 400;">Siap menerima file</span>
           </div>
 
-          <!-- Area Upload -->
-          <div id="dropZone" class="drop-zone">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="17 8 12 3 7 8"/>
-              <line x1="12" y1="3" x2="12" y2="15"/>
-            </svg>
-            <h4>Klik atau seret file presentasi ke sini</h4>
-            <span>Mendukung file <strong>PDF</strong> (otomatis jadi slide) atau beberapa gambar (<strong>PNG, JPG, WEBP</strong>)</span>
-            <div id="pdfLoader" class="loading-text">Memproses halaman PDF menjadi slide...</div>
-            <input type="file" id="fileInput" accept=".pdf,image/png,image/jpeg,image/webp" multiple hidden />
+          <!-- Viewport 16:9 Fixed (Anti-Zoom) -->
+          <div id="slideViewport" class="slide-viewport">
+            <img id="currentSlideImg" src="" alt="Slide Preview" style="display:none;" />
+            <div id="blackoutOverlay" class="blackout-overlay">Layar Hitam Aktif (Blackout)</div>
+
+            <!-- Drop Overlay Awal -->
+            <div id="dropZone" class="stage-drop-overlay">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              <h4>Klik atau seret banyak file presentasi ke sini</h4>
+              <span>Mendukung unggah massal <strong>.PDF</strong>, <strong>.PPTX</strong>, atau kumpulan gambar (<strong>PNG, JPG, WEBP</strong>)</span>
+              <div id="fileLoader" class="loading-text">Memproses file presentasi...</div>
+            </div>
           </div>
 
-          <!-- Area Preview & Kontrol Slide -->
-          <div id="stageWrapper" class="stage-wrapper">
-            <div id="slideViewport" class="slide-viewport">
-              <img id="currentSlideImg" src="" alt="Slide Preview" />
-              <div id="blackoutOverlay" class="blackout-overlay">Layar Hitam Aktif (Blackout)</div>
+          <input type="file" id="fileInput" accept=".pdf,.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/png,image/jpeg,image/webp" multiple hidden />
+
+          <!-- Controls Bar -->
+          <div class="controls-bar">
+            <div class="btn-group">
+              <button id="btnPrev" class="btn" disabled>← Prev</button>
+              <span id="slideCounter" class="slide-counter">0 / 0</span>
+              <button id="btnNext" class="btn btn-primary" disabled>Next →</button>
             </div>
 
-            <div class="controls-bar">
-              <div class="btn-group">
-                <button id="btnPrev" class="btn">← Prev</button>
-                <span id="slideCounter" class="slide-counter">1 / 1</span>
-                <button id="btnNext" class="btn btn-primary">Next →</button>
-              </div>
+            <div class="btn-group">
+              <button id="btnBlackout" class="btn" disabled>Layar Hitam</button>
+              <button id="btnFullscreen" class="btn" disabled>Fullscreen</button>
+            </div>
+          </div>
 
-              <div class="btn-group">
-                <button id="btnBlackout" class="btn" title="Gelapkan layar sementara (Tombol B)">Layar Hitam</button>
-                <button id="btnFullscreen" class="btn" title="Tampilkan penuh di layar ini">Fullscreen</button>
+          <!-- Thumbnail Strip -->
+          <div id="thumbStrip" class="thumb-strip"></div>
+
+          <!-- Multi-Deck / Antrean File Acara -->
+          <div class="deck-manager">
+            <div class="deck-header">
+              <span>Daftar File / Deck Acara (<span id="deckCount">0</span>)</span>
+              <button id="btnAddMoreInline" class="btn" style="padding: 4px 10px; font-size: 11.5px;">+ Unggah Lagi</button>
+            </div>
+            <div id="deckList" class="deck-list">
+              <div style="font-size: 12px; color: var(--text-muted); padding: 8px 4px;">
+                Belum ada deck. Kamu bisa mengunggah beberapa file PDF/PPTX sekaligus agar tinggal klik saat ganti sesi.
               </div>
             </div>
-
-            <!-- Thumbnail Strip -->
-            <div id="thumbStrip" class="thumb-strip"></div>
           </div>
         </div>
 
@@ -784,7 +767,7 @@
 
           <div id="connStatus" class="status-pill">
             <span class="status-dot"></span>
-            <span id="connStatusText">Menunggu HP scan QR...</span>
+            <span id="connStatusText">Menyiapkan server remote...</span>
           </div>
 
           <div class="qr-box">
@@ -792,15 +775,17 @@
           </div>
 
           <p class="qr-hint">
-            Arahkan kamera HP atau pemindai QR ke kode di atas untuk menjadikan HP sebagai remote presentasi.
+            Scan QR Code di atas dengan kamera HP untuk melihat preview layar & mengendalikan slide.
           </p>
 
-          <div id="sessionUrlBox" class="session-code">Menyiapkan sesi...</div>
+          <div class="session-row">
+            <div id="sessionUrlBox" class="session-code">Menyiapkan link...</div>
+            <button id="btnCopyUrl" class="btn" style="padding: 6px 10px; font-size: 11.5px;">Salin</button>
+          </div>
 
-          <!-- Fitur Dual Screen / Extended Display -->
           <div class="dual-screen-box">
             <h5>Output Layar Kedua (Proyektor / Videotron)</h5>
-            <p>Buka tampilan slide bersih khusus untuk layar kedua tanpa panel kontrol, otomatis tersinkron dengan HP.</p>
+            <p>Buka tampilan slide bersih 16:9 khusus untuk layar kedua tanpa panel kontrol.</p>
             <button id="btnSecondScreen" class="btn btn-primary" style="width: 100%; justify-content: center;">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
               Buka & Fullscreen di Layar Kedua
@@ -811,9 +796,7 @@
     </main>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- VIEW 2: SECOND SCREEN WINDOW (KHUSUS PROYEKTOR / MONITOR KEDUA)       -->
-  <!-- ===================================================================== -->
+  <!-- VIEW 2: SECOND SCREEN -->
   <div id="secondScreenApp" style="display:none;">
     <div id="secondScreenStage">
       <img id="secondScreenImg" src="" alt="Presentation Output" style="display:none;" />
@@ -823,31 +806,41 @@
     <button id="btnTriggerSecondFS" class="fs-prompt-btn">Klik untuk Fullscreen Penuh</button>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- VIEW 3: MOBILE REMOTE CONTROLLER (SAAT DIBUKA DARI SCAN QR DI HP)     -->
-  <!-- ===================================================================== -->
+  <!-- VIEW 3: MOBILE REMOTE (1. HALAMAN ATAS -> 2. PREVIEW TENGAH -> 3. TOMBOL BAWAH) -->
   <div id="remoteApp" style="display:none; flex:1; flex-direction:column;">
     <div class="remote-header">
       <div class="remote-status">
         <span class="status-dot" style="background: var(--accent);"></span>
         <span id="remoteConnText">Menghubungkan ke PC...</span>
       </div>
-      <span style="font-size: 12px; color: var(--text-muted);">Remote Mode</span>
+      <span style="font-size: 11.5px; color: var(--text-muted);">Remote Mode</span>
     </div>
 
-    <div class="remote-body">
-      <div class="remote-slide-info">
-        <span>Posisi Slide Saat Ini</span>
-        <h2 id="remoteSlideCounter">- / -</h2>
+    <!-- 1. PALING ATAS: Halaman File & Nama Deck -->
+    <div class="remote-top-bar">
+      <div class="remote-deck-meta">
+        <span>File Aktif</span>
+        <strong id="remoteDeckName">Menunggu file...</strong>
       </div>
+      <div id="remoteSlideCounter" class="remote-page-badge">0 / 0</div>
+    </div>
 
+    <!-- 2. TENGAH: Live Preview Layar -->
+    <div class="remote-preview-box">
+      <img id="remotePreviewImg" src="" alt="Preview Slide" style="display:none;" />
+      <div id="remotePreviewEmpty" class="remote-preview-empty">Preview layar akan muncul saat slide aktif</div>
+      <div id="remotePreviewBlackout" class="remote-preview-blackout">LAYAR HITAM AKTIF</div>
+    </div>
+
+    <!-- 3. BAWAH: Tombol Kontrol -->
+    <div class="remote-controls-area">
       <div class="remote-main-controls">
         <button id="remotePrev" class="remote-btn-nav">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
           PREV
         </button>
         <button id="remoteNext" class="remote-btn-nav remote-btn-next">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
           NEXT
         </button>
       </div>
@@ -860,7 +853,6 @@
   </div>
 
   <script>
-    // Konfigurasi PDF.js Worker
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
@@ -868,13 +860,8 @@
     const urlParams = new URLSearchParams(window.location.search);
     const mode = urlParams.get('mode');
     const targetPeerId = urlParams.get('peer');
-
-    // Channel komunikasi real-time antar-tab / layar kedua di browser yang sama
     const syncChannel = new BroadcastChannel('workspace_presentation_sync');
 
-    // =========================================================================
-    // ROUTING MODE: REMOTE (HP) vs SECOND SCREEN (PROYEKTOR) vs HOST (PC)
-    // =========================================================================
     if (mode === 'remote' && targetPeerId) {
       initMobileRemote(targetPeerId);
     } else if (mode === 'display') {
@@ -884,95 +871,319 @@
     }
 
     // =========================================================================
-    // 1. LOGIKA HOST WORKSPACE (PC UTAMA)
+    // PARSER PPTX KE GAMBAR SLIDE 16:9 (1280x720)
+    // =========================================================================
+    async function parsePptxToSlides(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const zip = await JSZip.loadAsync(arrayBuffer);
+
+      // Cari semua file slide XML dan urutkan secara numerik (slide1, slide2, ..., slide10)
+      const slidePaths = Object.keys(zip.files)
+        .filter(path => /^ppt\/slides\/slide\d+\.xml$/.test(path))
+        .sort((a, b) => {
+          const numA = parseInt(a.match(/slide(\d+)\.xml/)[1], 10);
+          const numB = parseInt(b.match(/slide(\d+)\.xml/)[1], 10);
+          return numA - numB;
+        });
+
+      const renderedSlides = [];
+      const parser = new DOMParser();
+
+      for (const slidePath of slidePaths) {
+        const xmlText = await zip.files[slidePath].async('text');
+        const xmlDoc = parser.parseFromString(xmlText, 'application/xml');
+
+        // Baca relasi gambar pada slide ini (.rels)
+        const slideFileName = slidePath.split('/').pop();
+        const relsPath = `ppt/slides/_rels/${slideFileName}.rels`;
+        const relMap = {};
+        if (zip.files[relsPath]) {
+          const relsText = await zip.files[relsPath].async('text');
+          const relsDoc = parser.parseFromString(relsText, 'application/xml');
+          relsDoc.querySelectorAll('Relationship').forEach(rel => {
+            const id = rel.getAttribute('Id');
+            let target = rel.getAttribute('Target');
+            if (target && target.startsWith('../')) {
+              target = 'ppt/' + target.replace('../', '');
+            }
+            relMap[id] = target;
+          });
+        }
+
+        // Siapkan Canvas 16:9 tetap (1280x720)
+        const canvas = document.createElement('canvas');
+        canvas.width = 1280;
+        canvas.height = 720;
+        const ctx = canvas.getContext('2d');
+
+        // Latar default bersih
+        ctx.fillStyle = '#181A1F';
+        ctx.fillRect(0, 0, 1280, 720);
+
+        // Cek warna solid background slide jika ada
+        const bgSolid = xmlDoc.getElementsByTagName('p:bg')[0]?.getElementsByTagName('a:srgbClr')[0];
+        if (bgSolid) {
+          const hex = bgSolid.getAttribute('val');
+          if (hex) {
+            ctx.fillStyle = '#' + hex;
+            ctx.fillRect(0, 0, 1280, 720);
+          }
+        }
+
+        // Render gambar yang tertanam di slide (<p:pic>)
+        const pics = Array.from(xmlDoc.getElementsByTagName('p:pic'));
+        for (const pic of pics) {
+          const blip = pic.getElementsByTagName('a:blip')[0];
+          const embedId = blip?.getAttribute('r:embed');
+          const mediaPath = embedId ? relMap[embedId] : null;
+          if (mediaPath && zip.files[mediaPath]) {
+            const base64 = await zip.files[mediaPath].async('base64');
+            const ext = mediaPath.split('.').pop().toLowerCase();
+            const mime = ext === 'png' ? 'image/png' : 'image/jpeg';
+            const img = await loadImage(`data:${mime};base64,${base64}`);
+
+            const off = pic.getElementsByTagName('a:off')[0];
+            const extEl = pic.getElementsByTagName('a:ext')[0];
+            if (off && extEl) {
+              // Konversi EMU PPTX (standard 16:9 = 12192000 x 6858000 EMU) ke 1280x720
+              const x = (parseInt(off.getAttribute('x') || '0', 10) / 12192000) * 1280;
+              const y = (parseInt(off.getAttribute('y') || '0', 10) / 6858000) * 720;
+              const w = (parseInt(extEl.getAttribute('cx') || '0', 10) / 12192000) * 1280;
+              const h = (parseInt(extEl.getAttribute('cy') || '0', 10) / 6858000) * 720;
+              ctx.drawImage(img, x, y, w, h);
+            } else {
+              ctx.drawImage(img, 0, 0, 1280, 720);
+            }
+          }
+        }
+
+        // Render kotak teks (<p:sp>) sesuai koordinat
+        const shapes = Array.from(xmlDoc.getElementsByTagName('p:sp'));
+        for (const sp of shapes) {
+          const paragraphs = Array.from(sp.getElementsByTagName('a:p'));
+          const lines = paragraphs
+            .map(p => Array.from(p.getElementsByTagName('a:t')).map(t => t.textContent).join(''))
+            .filter(txt => txt.trim().length > 0);
+
+          if (!lines.length) continue;
+
+          const off = sp.getElementsByTagName('a:off')[0];
+          const extEl = sp.getElementsByTagName('a:ext')[0];
+          const x = off ? (parseInt(off.getAttribute('x') || '0', 10) / 12192000) * 1280 : 80;
+          const y = off ? (parseInt(off.getAttribute('y') || '0', 10) / 6858000) * 720 : 80;
+          const maxW = extEl ? (parseInt(extEl.getAttribute('cx') || '0', 10) / 12192000) * 1280 : 1120;
+
+          // Ambil ukuran font jika tersedia (dalam satuan ratus-point, misal 2400 = 24pt)
+          const rPr = sp.getElementsByTagName('a:rPr')[0];
+          const szAttr = rPr?.getAttribute('sz');
+          const fontSize = szAttr ? Math.max(16, Math.min(64, Math.round((parseInt(szAttr, 10) / 100) * 1.35))) : 28;
+
+          // Warna teks
+          const txtClr = rPr?.getElementsByTagName('a:srgbClr')[0]?.getAttribute('val');
+          ctx.fillStyle = txtClr ? '#' + txtClr : '#F2F4F8';
+          ctx.font = `600 ${fontSize}px Inter, sans-serif`;
+          ctx.textBaseline = 'top';
+
+          let cursorY = y + 10;
+          for (const line of lines) {
+            cursorY = wrapCanvasText(ctx, line, x + 12, cursorY, Math.max(200, maxW - 24), fontSize * 1.3);
+          }
+        }
+
+        renderedSlides.push(canvas.toDataURL('image/jpeg', 0.9));
+      }
+
+      return renderedSlides;
+    }
+
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '';
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          ctx.fillText(line, x, y);
+          line = words[n] + ' ';
+          y += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line, x, y);
+      return y + lineHeight;
+    }
+
+    // Kompresi ringan khusus untuk Live Preview di layar HP agar cepat & responsif
+    function createMobilePreviewThumbnail(dataUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const targetW = 480;
+          const targetH = Math.round((img.height / img.width) * targetW) || 270;
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, targetW, targetH);
+          resolve(canvas.toDataURL('image/jpeg', 0.65));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    // =========================================================================
+    // 1. LOGIKA HOST WORKSPACE (MULTI-DECK + FIXED STAGE + REMOTE PREVIEW)
     // =========================================================================
     function initHostWorkspace() {
-      let slides = []; // Array of DataURL strings
-      let currentIndex = 0;
+      let decks = []; // Array of { id, name, type, slides: [], previewThumbs: [] }
+      let activeDeckIndex = -1;
+      let currentSlideIndex = 0;
       let isBlackout = false;
       let peer = null;
       let activeConn = null;
-      let secondWin = null;
+      let currentRemoteUrl = '';
 
-      // DOM Elements
       const dropZone = document.getElementById('dropZone');
       const fileInput = document.getElementById('fileInput');
-      const pdfLoader = document.getElementById('pdfLoader');
-      const stageWrapper = document.getElementById('stageWrapper');
+      const fileLoader = document.getElementById('fileLoader');
       const slideViewport = document.getElementById('slideViewport');
       const currentSlideImg = document.getElementById('currentSlideImg');
       const blackoutOverlay = document.getElementById('blackoutOverlay');
       const slideCounter = document.getElementById('slideCounter');
       const thumbStrip = document.getElementById('thumbStrip');
-      const fileNameLabel = document.getElementById('fileNameLabel');
-      const btnChangeFile = document.getElementById('btnChangeFile');
+      const activeDeckTitle = document.getElementById('activeDeckTitle');
+      const fileStatusBadge = document.getElementById('fileStatusBadge');
+      const deckListEl = document.getElementById('deckList');
+      const deckCountEl = document.getElementById('deckCount');
 
-      // Upload Events
+      // Trigger Input File
       dropZone.addEventListener('click', () => fileInput.click());
-      btnChangeFile.addEventListener('click', () => fileInput.click());
+      document.getElementById('btnAddFiles').addEventListener('click', () => fileInput.click());
+      document.getElementById('btnAddMoreInline').addEventListener('click', () => fileInput.click());
 
-      dropZone.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        dropZone.classList.add('dragover');
-      });
+      dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
       dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
       dropZone.addEventListener('drop', (e) => {
         e.preventDefault();
         dropZone.classList.remove('dragover');
-        if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+        if (e.dataTransfer.files.length) handleBatchUpload(e.dataTransfer.files);
       });
 
       fileInput.addEventListener('change', (e) => {
-        if (e.target.files.length) handleFiles(e.target.files);
+        if (e.target.files.length) {
+          handleBatchUpload(e.target.files);
+          fileInput.value = ''; // Reset agar bisa upload file sama jika perlu
+        }
       });
 
-      async function handleFiles(fileList) {
+      // Upload Massal: Pisahkan PDF, PPTX, dan Kumpulan Gambar menjadi Deck terpisah
+      async function handleBatchUpload(fileList) {
         const files = Array.from(fileList);
-        slides = [];
-        currentIndex = 0;
-        isBlackout = false;
-        blackoutOverlay.classList.remove('active');
+        dropZone.classList.remove('hidden');
+        fileLoader.style.display = 'block';
 
-        if (files[0].type === 'application/pdf') {
-          fileNameLabel.textContent = files[0].name;
-          pdfLoader.style.display = 'block';
-          try {
-            const arrayBuffer = await files[0].arrayBuffer();
-            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-            for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-              const page = await pdf.getPage(pageNum);
-              const viewport = page.getViewport({ scale: 2.0 }); // Resolusi tajam untuk layar besar
-              const canvas = document.createElement('canvas');
-              const ctx = canvas.getContext('2d');
-              canvas.width = viewport.width;
-              canvas.height = viewport.height;
-              await page.render({ canvasContext: ctx, viewport }).promise;
-              slides.push(canvas.toDataURL('image/jpeg', 0.9));
+        const imageBucket = [];
+
+        for (const file of files) {
+          const lowerName = file.name.toLowerCase();
+          fileLoader.textContent = `Memproses: ${file.name}...`;
+
+          if (file.type === 'application/pdf' || lowerName.endsWith('.pdf')) {
+            try {
+              const arrayBuffer = await file.arrayBuffer();
+              const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+              const pdfSlides = [];
+              const pdfThumbs = [];
+              for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                const page = await pdf.getPage(pageNum);
+                const viewport = page.getViewport({ scale: 1.8 });
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+                await page.render({ canvasContext: ctx, viewport }).promise;
+                const fullData = canvas.toDataURL('image/jpeg', 0.88);
+                pdfSlides.push(fullData);
+                pdfThumbs.push(await createMobilePreviewThumbnail(fullData));
+              }
+              if (pdfSlides.length > 0) {
+                decks.push({
+                  id: 'deck-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                  name: file.name,
+                  type: 'PDF',
+                  slides: pdfSlides,
+                  previewThumbs: pdfThumbs
+                });
+              }
+            } catch (err) {
+              alert(`Gagal membaca PDF "${file.name}": ${err.message}`);
             }
-          } catch (err) {
-            alert('Gagal membaca file PDF: ' + err.message);
-          } finally {
-            pdfLoader.style.display = 'none';
-          }
-        } else {
-          // Kumpulan gambar diurutkan berdasarkan nama file
-          const imageFiles = files
-            .filter(f => f.type.startsWith('image/'))
-            .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-
-          fileNameLabel.textContent = `${imageFiles.length} Slide Gambar`;
-          for (const file of imageFiles) {
-            const dataUrl = await readFileAsDataURL(file);
-            slides.push(dataUrl);
+          } else if (lowerName.endsWith('.pptx')) {
+            try {
+              const pptSlides = await parsePptxToSlides(file);
+              const pptThumbs = [];
+              for (const s of pptSlides) {
+                pptThumbs.push(await createMobilePreviewThumbnail(s));
+              }
+              if (pptSlides.length > 0) {
+                decks.push({
+                  id: 'deck-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                  name: file.name,
+                  type: 'PPTX',
+                  slides: pptSlides,
+                  previewThumbs: pptThumbs
+                });
+              }
+            } catch (err) {
+              alert(`Gagal membaca PPTX "${file.name}": ${err.message}`);
+            }
+          } else if (file.type.startsWith('image/')) {
+            imageBucket.push(file);
           }
         }
 
-        if (slides.length > 0) {
-          dropZone.style.display = 'none';
-          stageWrapper.classList.add('active');
-          btnChangeFile.style.display = 'inline-flex';
-          renderThumbnails();
-          updateSlideUI();
+        // Jika ada file gambar, gabungkan menjadi 1 deck gambar terurut
+        if (imageBucket.length > 0) {
+          imageBucket.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+          const imgSlides = [];
+          const imgThumbs = [];
+          for (const imgFile of imageBucket) {
+            const dataUrl = await readFileAsDataURL(imgFile);
+            imgSlides.push(dataUrl);
+            imgThumbs.push(await createMobilePreviewThumbnail(dataUrl));
+          }
+          decks.push({
+            id: 'deck-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            name: imageBucket.length === 1 ? imageBucket[0].name : `Kumpulan Gambar (${imageBucket.length} Slide)`,
+            type: 'IMG',
+            slides: imgSlides,
+            previewThumbs: imgThumbs
+          });
+        }
+
+        fileLoader.style.display = 'none';
+
+        if (decks.length > 0) {
+          dropZone.classList.add('hidden');
+          // Jika sebelumnya belum ada deck aktif, pilih deck pertama; jika sudah ada, tetap atau pindah ke deck baru pertama
+          if (activeDeckIndex === -1) {
+            selectDeck(0);
+          } else {
+            renderDeckList();
+          }
+        } else {
+          dropZone.classList.remove('hidden');
         }
       }
 
@@ -984,11 +1195,79 @@
         });
       }
 
+      function selectDeck(deckIdx) {
+        if (deckIdx < 0 || deckIdx >= decks.length) return;
+        activeDeckIndex = deckIdx;
+        currentSlideIndex = 0;
+        renderDeckList();
+        renderThumbnails();
+        updateSlideUI();
+      }
+
+      function removeDeck(deckIdx, event) {
+        event.stopPropagation();
+        decks.splice(deckIdx, 1);
+        if (decks.length === 0) {
+          activeDeckIndex = -1;
+          currentSlideIndex = 0;
+          currentSlideImg.style.display = 'none';
+          dropZone.classList.remove('hidden');
+          thumbStrip.innerHTML = '';
+          activeDeckTitle.textContent = 'Layar Presentasi (16:9 Tetap)';
+          fileStatusBadge.textContent = 'Siap menerima file';
+          slideCounter.textContent = '0 / 0';
+          toggleControlButtons(false);
+          renderDeckList();
+          return;
+        }
+        if (activeDeckIndex >= decks.length) {
+          activeDeckIndex = decks.length - 1;
+        }
+        selectDeck(activeDeckIndex);
+      }
+
+      function toggleControlButtons(enabled) {
+        document.getElementById('btnPrev').disabled = !enabled;
+        document.getElementById('btnNext').disabled = !enabled;
+        document.getElementById('btnBlackout').disabled = !enabled;
+        document.getElementById('btnFullscreen').disabled = !enabled;
+      }
+
+      function renderDeckList() {
+        deckCountEl.textContent = decks.length;
+        if (decks.length === 0) {
+          deckListEl.innerHTML = `<div style="font-size: 12px; color: var(--text-muted); padding: 8px 4px;">Belum ada deck. Unggah beberapa file PDF/PPTX sekaligus agar tinggal klik saat ganti sesi.</div>`;
+          return;
+        }
+
+        deckListEl.innerHTML = '';
+        decks.forEach((deck, idx) => {
+          const item = document.createElement('div');
+          item.className = 'deck-item' + (idx === activeDeckIndex ? ' active' : '');
+          item.innerHTML = `
+            <div class="deck-info">
+              <span class="deck-badge">${deck.type}</span>
+              <span class="deck-name" title="${deck.name}">${deck.name}</span>
+            </div>
+            <div class="deck-meta">
+              <span>${deck.slides.length} slide</span>
+              <button class="deck-del" title="Hapus file ini">✕</button>
+            </div>
+          `;
+          item.addEventListener('click', () => selectDeck(idx));
+          item.querySelector('.deck-del').addEventListener('click', (e) => removeDeck(idx, e));
+          deckListEl.appendChild(item);
+        });
+      }
+
       function renderThumbnails() {
         thumbStrip.innerHTML = '';
-        slides.forEach((src, idx) => {
+        const currentDeck = decks[activeDeckIndex];
+        if (!currentDeck) return;
+
+        currentDeck.slides.forEach((src, idx) => {
           const div = document.createElement('div');
-          div.className = 'thumb-item' + (idx === currentIndex ? ' active' : '');
+          div.className = 'thumb-item' + (idx === currentSlideIndex ? ' active' : '');
           div.innerHTML = `<img src="${src}" alt="Slide ${idx + 1}" />`;
           div.addEventListener('click', () => goToSlide(idx));
           thumbStrip.appendChild(div);
@@ -996,52 +1275,61 @@
       }
 
       function updateSlideUI() {
-        if (!slides.length) return;
-        currentSlideImg.src = slides[currentIndex];
-        slideCounter.textContent = `${currentIndex + 1} / ${slides.length}`;
+        const currentDeck = decks[activeDeckIndex];
+        if (!currentDeck || !currentDeck.slides.length) return;
+
+        toggleControlButtons(true);
+        dropZone.classList.add('hidden');
+        currentSlideImg.style.display = 'block';
+        currentSlideImg.src = currentDeck.slides[currentSlideIndex];
+
+        activeDeckTitle.textContent = currentDeck.name;
+        fileStatusBadge.textContent = `${currentDeck.type} • ${currentDeck.slides.length} Halaman`;
+        slideCounter.textContent = `${currentSlideIndex + 1} / ${currentDeck.slides.length}`;
 
         document.querySelectorAll('.thumb-item').forEach((el, idx) => {
-          el.classList.toggle('active', idx === currentIndex);
+          el.classList.toggle('active', idx === currentSlideIndex);
         });
 
-        // Kirim state ke Layar Kedua (BroadcastChannel)
+        // Sinkronisasi ke Layar Kedua
         syncChannel.postMessage({
           type: 'SYNC_STATE',
-          slideData: slides[currentIndex],
-          index: currentIndex,
-          total: slides.length,
+          slideData: currentDeck.slides[currentSlideIndex],
           blackout: isBlackout
         });
 
-        // Kirim state ke HP Remote (PeerJS)
+        // Sinkronisasi ke Remote HP (Termasuk Live Preview Gambar & Nama File)
         if (activeConn && activeConn.open) {
           activeConn.send({
             type: 'STATE_UPDATE',
-            current: currentIndex + 1,
-            total: slides.length,
-            blackout: isBlackout
+            deckName: currentDeck.name,
+            current: currentSlideIndex + 1,
+            total: currentDeck.slides.length,
+            blackout: isBlackout,
+            previewImg: currentDeck.previewThumbs[currentSlideIndex]
           });
         }
       }
 
       function goToSlide(index) {
-        if (!slides.length) return;
-        if (index < 0) index = 0;
-        if (index >= slides.length) index = slides.length - 1;
-        currentIndex = index;
+        const currentDeck = decks[activeDeckIndex];
+        if (!currentDeck) return;
+        currentSlideIndex = Math.max(0, Math.min(currentDeck.slides.length - 1, index));
         updateSlideUI();
       }
 
       function nextSlide() {
-        if (currentIndex < slides.length - 1) {
-          currentIndex++;
+        const currentDeck = decks[activeDeckIndex];
+        if (currentDeck && currentSlideIndex < currentDeck.slides.length - 1) {
+          currentSlideIndex++;
           updateSlideUI();
         }
       }
 
       function prevSlide() {
-        if (currentIndex > 0) {
-          currentIndex--;
+        const currentDeck = decks[activeDeckIndex];
+        if (currentDeck && currentSlideIndex > 0) {
+          currentSlideIndex--;
           updateSlideUI();
         }
       }
@@ -1053,12 +1341,10 @@
         updateSlideUI();
       }
 
-      // Tombol Kontrol PC
       document.getElementById('btnPrev').addEventListener('click', prevSlide);
       document.getElementById('btnNext').addEventListener('click', nextSlide);
       document.getElementById('btnBlackout').addEventListener('click', toggleBlackout);
 
-      // Fullscreen di Layar Utama
       document.getElementById('btnFullscreen').addEventListener('click', () => {
         if (!document.fullscreenElement) {
           slideViewport.requestFullscreen().catch(err => alert('Fullscreen diblokir browser: ' + err.message));
@@ -1067,26 +1353,16 @@
         }
       });
 
-      // Shortcut Keyboard
       document.addEventListener('keydown', (e) => {
-        if (!slides.length) return;
-        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
-          e.preventDefault();
-          nextSlide();
-        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
-          e.preventDefault();
-          prevSlide();
-        } else if (e.key.toLowerCase() === 'b') {
-          toggleBlackout();
-        }
+        if (activeDeckIndex === -1) return;
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+        else if (e.key.toLowerCase() === 'b') { toggleBlackout(); }
       });
 
-      // Buka & Fullscreen Otomatis di Layar Kedua (Extended Display)
       document.getElementById('btnSecondScreen').addEventListener('click', async () => {
         const displayUrl = `${window.location.origin}${window.location.pathname}?mode=display`;
         let windowFeatures = 'popup=yes,width=1280,height=720';
-
-        // Deteksi layar kedua menggunakan Window Management API jika didukung browser
         try {
           if ('getScreenDetails' in window) {
             const screenDetails = await window.getScreenDetails();
@@ -1095,53 +1371,58 @@
               windowFeatures = `popup=yes,left=${externalScreen.availLeft},top=${externalScreen.availTop},width=${externalScreen.availWidth},height=${externalScreen.availHeight}`;
             }
           }
-        } catch (err) {
-          console.log('Izin multi-screen tidak diberikan, membuka jendela standar.');
-        }
-
-        secondWin = window.open(displayUrl, 'PresentationSecondScreen', windowFeatures);
+        } catch (err) {}
+        window.open(displayUrl, 'PresentationSecondScreen', windowFeatures);
         setTimeout(() => updateSlideUI(), 600);
       });
 
-      // Terima permintaan sinkronisasi saat jendela layar kedua baru terbuka
       syncChannel.onmessage = (event) => {
-        if (event.data && event.data.type === 'REQUEST_SYNC') {
-          updateSlideUI();
-        }
+        if (event.data && event.data.type === 'REQUEST_SYNC') updateSlideUI();
       };
 
-      // Inisialisasi PeerJS & QR Code untuk Remote HP
       function setupPeerSession() {
         if (peer) peer.destroy();
-        const shortId = 'ws-' + Math.random().toString(36).substring(2, 8);
-        peer = new Peer(shortId);
+        const shortId = 'ws-' + Math.random().toString(36).substring(2, 9);
 
         const qrContainer = document.getElementById('qrcode');
         const statusPill = document.getElementById('connStatus');
         const statusText = document.getElementById('connStatusText');
         const sessionUrlBox = document.getElementById('sessionUrlBox');
 
-        peer.on('open', (id) => {
-          const remoteUrl = `${window.location.origin}${window.location.pathname}?mode=remote&peer=${id}`;
-          qrContainer.innerHTML = '';
-          new QRCode(qrContainer, {
-            text: remoteUrl,
-            width: 164,
-            height: 164,
-            colorDark: '#111215',
-            colorLight: '#F4F5F7',
-            correctLevel: QRCode.CorrectLevel.M
-          });
-          sessionUrlBox.textContent = remoteUrl;
-          statusPill.classList.remove('connected');
-          statusText.textContent = 'Menunggu HP scan QR...';
+        const baseUrl = window.location.href.split('?')[0].split('#')[0];
+        currentRemoteUrl = `${baseUrl}?mode=remote&peer=${shortId}`;
+
+        qrContainer.innerHTML = '';
+        new QRCode(qrContainer, {
+          text: currentRemoteUrl,
+          width: 156,
+          height: 156,
+          colorDark: '#111215',
+          colorLight: '#F4F5F7',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+        sessionUrlBox.textContent = currentRemoteUrl;
+        statusPill.classList.remove('connected');
+        statusText.textContent = 'Menghubungkan ke server...';
+
+        peer = new Peer(shortId, {
+          config: {
+            iceServers: [
+              { urls: 'stun:stun.l.google.com:19302' },
+              { urls: 'stun:stun1.l.google.com:19302' }
+            ]
+          }
+        });
+
+        peer.on('open', () => {
+          statusText.textContent = 'Siap — Scan QR dari HP';
         });
 
         peer.on('connection', (conn) => {
           activeConn = conn;
           conn.on('open', () => {
             statusPill.classList.add('connected');
-            statusText.textContent = 'HP Terhubung sebagai Remote';
+            statusText.textContent = 'HP Terhubung (Live Preview Aktif)';
             updateSlideUI();
           });
 
@@ -1160,30 +1441,35 @@
         });
 
         peer.on('error', (err) => {
-          statusText.textContent = 'Koneksi jaringan bermasalah';
-          console.error(err);
+          statusText.textContent = 'Gagal koneksi server (' + err.type + ')';
         });
       }
+
+      document.getElementById('btnCopyUrl').addEventListener('click', () => {
+        if (!currentRemoteUrl) return;
+        navigator.clipboard.writeText(currentRemoteUrl);
+        const btn = document.getElementById('btnCopyUrl');
+        btn.textContent = 'Tersalin!';
+        setTimeout(() => btn.textContent = 'Salin', 1500);
+      });
 
       document.getElementById('btnRefreshQR').addEventListener('click', setupPeerSession);
       setupPeerSession();
     }
 
     // =========================================================================
-    // 2. LOGIKA SECOND SCREEN DISPLAY (LAYAR PROYEKTOR / MONITOR KEDUA)
+    // 2. LOGIKA SECOND SCREEN DISPLAY
     // =========================================================================
     function initSecondScreenDisplay() {
       document.getElementById('hostApp').style.display = 'none';
       document.body.classList.add('display-mode');
-      const screenApp = document.getElementById('secondScreenApp');
-      screenApp.style.display = 'block';
+      document.getElementById('secondScreenApp').style.display = 'block';
 
       const imgEl = document.getElementById('secondScreenImg');
       const emptyEl = document.getElementById('secondScreenEmpty');
       const blackoutEl = document.getElementById('secondBlackout');
       const fsBtn = document.getElementById('btnTriggerSecondFS');
 
-      // Minta data slide terkini dari tab utama
       syncChannel.postMessage({ type: 'REQUEST_SYNC' });
 
       syncChannel.onmessage = (event) => {
@@ -1199,9 +1485,7 @@
       };
 
       fsBtn.addEventListener('click', () => {
-        document.documentElement.requestFullscreen().then(() => {
-          fsBtn.style.display = 'none';
-        }).catch(() => {});
+        document.documentElement.requestFullscreen().then(() => { fsBtn.style.display = 'none'; }).catch(() => {});
       });
 
       document.addEventListener('fullscreenchange', () => {
@@ -1210,19 +1494,29 @@
     }
 
     // =========================================================================
-    // 3. LOGIKA MOBILE REMOTE CONTROLLER (TAMPILAN DI HP SETELAH SCAN QR)
+    // 3. LOGIKA MOBILE REMOTE (TOP INFO -> LIVE PREVIEW -> TOMBOL)
     // =========================================================================
     function initMobileRemote(hostId) {
       document.getElementById('hostApp').style.display = 'none';
       document.body.classList.add('remote-mode');
-      const remoteApp = document.getElementById('remoteApp');
-      remoteApp.style.display = 'flex';
+      document.getElementById('remoteApp').style.display = 'flex';
 
       const connText = document.getElementById('remoteConnText');
+      const deckNameEl = document.getElementById('remoteDeckName');
       const counterEl = document.getElementById('remoteSlideCounter');
+      const previewImg = document.getElementById('remotePreviewImg');
+      const previewEmpty = document.getElementById('remotePreviewEmpty');
+      const previewBlackout = document.getElementById('remotePreviewBlackout');
       const btnBlackout = document.getElementById('remoteBlackout');
 
-      const peer = new Peer();
+      const peer = new Peer({
+        config: {
+          iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' }
+          ]
+        }
+      });
       let conn = null;
 
       peer.on('open', () => {
@@ -1234,21 +1528,29 @@
 
         conn.on('data', (data) => {
           if (data && data.type === 'STATE_UPDATE') {
+            deckNameEl.textContent = data.deckName || 'Presentasi Aktif';
             counterEl.textContent = `${data.current} / ${data.total}`;
             btnBlackout.classList.toggle('active', Boolean(data.blackout));
+            previewBlackout.classList.toggle('active', Boolean(data.blackout));
+
+            if (data.previewImg) {
+              previewImg.src = data.previewImg;
+              previewImg.style.display = 'block';
+              previewEmpty.style.display = 'none';
+            }
           }
         });
 
-        conn.on('close', () => {
-          connText.textContent = 'Koneksi Terputus';
-        });
+        conn.on('close', () => { connText.textContent = 'Koneksi Terputus'; });
+      });
+
+      peer.on('error', (err) => {
+        connText.textContent = 'Error: ' + err.type;
       });
 
       function sendAction(action) {
-        if (navigator.vibrate) navigator.vibrate(25); // Getaran halus saat tombol ditekan
-        if (conn && conn.open) {
-          conn.send({ action });
-        }
+        if (navigator.vibrate) navigator.vibrate(25);
+        if (conn && conn.open) conn.send({ action });
       }
 
       document.getElementById('remotePrev').addEventListener('click', () => sendAction('PREV'));
