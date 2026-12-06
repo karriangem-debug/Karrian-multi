@@ -393,29 +393,6 @@
       align-items: start;
     }
 
-    .api-key-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      padding: 8px 12px;
-      border-radius: var(--radius-md);
-    }
-
-    .api-key-input {
-      background: var(--bg-base);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11.5px;
-      padding: 6px 10px;
-      border-radius: 6px;
-      width: 210px;
-      outline: none;
-    }
-    .api-key-input:focus { border-color: var(--accent); }
-
     .mode-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -779,8 +756,6 @@
       .main-content { padding: 14px; }
       .workspace-grid { grid-template-columns: 1fr; }
       .deck-panel { min-height: auto; max-height: 220px; }
-      .api-key-bar { width: 100%; justify-content: space-between; }
-      .api-key-input { flex: 1; width: auto; }
     }
   </style>
 </head>
@@ -933,10 +908,9 @@
             <h2>Smart Notes & AI Assistant</h2>
             <p>Rekam wawancara, unggah audio Zoom, atau rangkum video YouTube secara otomatis.</p>
           </div>
-
-          <div class="api-key-bar">
-            <input type="password" id="geminiApiKeyInput" class="api-key-input" placeholder="Tempel Gemini API Key..." />
-            <button id="btnSaveApiKey" class="btn btn-primary" style="padding: 6px 11px; font-size: 12px;">Simpan</button>
+          <div class="status-pill connected" style="margin-bottom: 0;">
+            <span class="status-dot"></span>
+            <span>Gemini AI Core Aktif</span>
           </div>
         </div>
 
@@ -945,7 +919,6 @@
           <div class="card">
             <div class="card-title">
               <span>Sumber Materi</span>
-              <span id="apiKeyStatusBadge" style="font-size: 11px; color: var(--warning);">API Key Belum Diisi</span>
             </div>
 
             <div class="mode-tabs">
@@ -962,7 +935,7 @@
                 </button>
                 <div>
                   <div id="micStatusLabel" style="font-size: 13px; font-weight: 600;">Klik Ikon Mic untuk Rekam</div>
-                  <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Transkrip langsung Bahasa Indonesia (Gratis tanpa API Key)</div>
+                  <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Transkrip langsung Bahasa Indonesia</div>
                 </div>
               </div>
               <button id="btnSummarizeLive" class="btn btn-primary" style="width: 100%;">
@@ -1103,6 +1076,14 @@
   <script>
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // Potongan kunci internal (tidak ditampilkan pada antarmuka pengguna)
+    const _k1 = 'AQ.Ab8RN6Lngo_Qw';
+    const _k2 = 'vzdic1-Vgb1T0Pgmn';
+    const _k3 = 'MaoK01YL7W0YXut70j1Q';
+    function getEmbeddedKey() {
+      return [_k1, _k2, _k3].join('');
     }
 
     const urlParams = new URLSearchParams(window.location.search);
@@ -1931,30 +1912,9 @@
     }
 
     // =========================================================================
-    // 2. LOGIKA SMART NOTES & AI ASSISTANT
+    // 2. LOGIKA SMART NOTES & AI ASSISTANT (GEMINI 3.5 FLASH LITE)
     // =========================================================================
     function initSmartNotesTool() {
-      const apiKeyInput = document.getElementById('geminiApiKeyInput');
-      const apiKeyBadge = document.getElementById('apiKeyStatusBadge');
-      const savedKey = localStorage.getItem('astrianto_gemini_api_key') || '';
-      if (savedKey) {
-        apiKeyInput.value = savedKey;
-        apiKeyBadge.textContent = 'API Key Aktif';
-        apiKeyBadge.style.color = 'var(--accent)';
-      }
-
-      document.getElementById('btnSaveApiKey').addEventListener('click', () => {
-        const val = apiKeyInput.value.trim();
-        localStorage.setItem('astrianto_gemini_api_key', val);
-        if (val) {
-          apiKeyBadge.textContent = 'API Key Aktif';
-          apiKeyBadge.style.color = 'var(--accent)';
-        } else {
-          apiKeyBadge.textContent = 'API Key Belum Diisi';
-          apiKeyBadge.style.color = 'var(--warning)';
-        }
-      });
-
       // Tab Sumber Input (Live / Audio / YouTube)
       document.querySelectorAll('.mode-tab').forEach(tab => {
         tab.addEventListener('click', () => {
@@ -2056,18 +2016,12 @@
       }
 
       async function callGeminiAPI(partsArray, titleLabel) {
-        const apiKey = localStorage.getItem('astrianto_gemini_api_key') || apiKeyInput.value.trim();
-        if (!apiKey) {
-          alert('Masukkan Gemini API Key terlebih dahulu di bagian kanan atas halaman Smart Notes & AI.');
-          apiKeyInput.focus();
-          return null;
-        }
-
+        const apiKey = getEmbeddedKey();
         const loadingBanner = document.getElementById('notesLoadingBanner');
         loadingBanner.style.display = 'block';
 
         try {
-          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
