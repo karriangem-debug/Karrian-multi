@@ -7,7 +7,7 @@
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
   <!-- Libraries -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -131,7 +131,6 @@
       color: var(--text-muted);
     }
 
-    /* Main Content - Compact Single-Screen Fit */
     .main-content {
       flex: 1;
       padding: 20px 24px;
@@ -151,7 +150,6 @@
     .page-header h2 { font-size: 19px; font-weight: 600; letter-spacing: -0.02em; }
     .page-header p { font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
 
-    /* 3-Column Grid: Kiri (Daftar Materi) | Tengah (Preview Compact) | Kanan (QR Remote) */
     .workspace-grid {
       display: grid;
       grid-template-columns: 260px minmax(0, 1fr) 295px;
@@ -177,7 +175,7 @@
       gap: 8px;
     }
 
-    /* KOLOM KIRI: Daftar File / Materi */
+    /* KOLOM KIRI: Daftar Materi */
     .deck-panel {
       display: flex;
       flex-direction: column;
@@ -260,7 +258,7 @@
     }
     .deck-del:hover { color: var(--danger); background: rgba(217, 119, 119, 0.12); }
 
-    /* KOLOM TENGAH: Preview Stage Compact (Anti-Zoom) */
+    /* KOLOM TENGAH: Preview Panggung Ringkas */
     .stage-container {
       max-width: 680px;
       width: 100%;
@@ -312,7 +310,7 @@
     .stage-drop-overlay.hidden { display: none; }
     .stage-drop-overlay svg { color: var(--accent); margin-bottom: 8px; }
     .stage-drop-overlay h4 { font-size: 13.5px; font-weight: 500; margin-bottom: 4px; }
-    .stage-drop-overlay span { font-size: 11.5px; color: var(--text-secondary); max-width: 360px; }
+    .stage-drop-overlay span { font-size: 11.5px; color: var(--text-secondary); max-width: 380px; }
 
     .blackout-overlay {
       position: absolute;
@@ -329,7 +327,6 @@
     }
     .blackout-overlay.active { display: flex; }
 
-    /* Controls Bar */
     .controls-bar {
       display: flex;
       align-items: center;
@@ -370,7 +367,6 @@
 
     .slide-counter { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-secondary); padding: 0 6px; }
 
-    /* Thumbnails Strip */
     .thumb-strip {
       display: flex;
       gap: 7px;
@@ -480,13 +476,13 @@
       z-index: 50;
     }
 
-    /* ================= MOBILE REMOTE ================= */
+    /* ================= MOBILE REMOTE (SPASI TOMBOL DIRAPATKAN KE ATAS) ================= */
     body.remote-mode {
       background-color: var(--bg-base);
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      padding: 14px 16px 20px;
+      padding: 14px 16px 24px;
       user-select: none;
     }
 
@@ -506,12 +502,13 @@
       gap: 7px;
     }
 
+    /* 1. PALING ATAS: Info Halaman & File */
     .remote-top-bar {
       margin-top: 12px;
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
-      padding: 12px 14px;
+      padding: 11px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -524,16 +521,17 @@
 
     .remote-page-badge {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 600;
       color: var(--accent);
       background: var(--accent-soft);
-      padding: 5px 12px;
+      padding: 4px 11px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-active);
       flex-shrink: 0;
     }
 
+    /* 2. TENGAH: Preview HD */
     .remote-preview-box {
       margin-top: 12px;
       width: 100%;
@@ -548,7 +546,12 @@
       justify-content: center;
     }
 
-    .remote-preview-box img { width: 100%; height: 100%; object-fit: contain; }
+    .remote-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-rendering: -webkit-optimize-contrast;
+    }
     .remote-preview-empty { font-size: 12px; color: var(--text-muted); }
 
     .remote-preview-blackout {
@@ -565,9 +568,9 @@
     }
     .remote-preview-blackout.active { display: flex; }
 
+    /* 3. BAWAH: Tombol Rapat Tepat di Bawah Preview */
     .remote-controls-area {
-      margin-top: auto;
-      padding-top: 14px;
+      margin-top: 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -575,9 +578,9 @@
 
     .remote-main-controls {
       display: grid;
-      grid-template-columns: 1fr 1.4fr;
+      grid-template-columns: 1fr 1.45fr;
       gap: 12px;
-      height: 135px;
+      height: 132px;
     }
 
     .remote-btn-nav {
@@ -695,7 +698,7 @@
                   <line x1="12" y1="3" x2="12" y2="15"/>
                 </svg>
                 <h4>Pilih atau seret file presentasi</h4>
-                <span>Mendukung unggah massal <strong>PDF</strong>, <strong>PPTX</strong>, dan <strong>Gambar</strong></span>
+                <span>Mendukung <strong>PDF</strong> (paling akurat), <strong>PPTX</strong>, dan <strong>Gambar</strong></span>
                 <div id="fileLoader" class="loading-text">Memproses file...</div>
               </div>
             </div>
@@ -829,7 +832,7 @@
     }
 
     // =========================================================================
-    // HELPER PARSER XML PPTX (MENDUKUNG WARNA, THEME, LAYOUT, MASTER, & FOTO)
+    // HELPER PARSER XML PPTX (GRADIEN, SHAPE GEOMETRY, ALIGNMENT, WARNA, FOTO)
     // =========================================================================
     function getByLocalName(parent, localName) {
       if (!parent) return [];
@@ -866,19 +869,90 @@
       return map;
     }
 
+    function applyColorTransform(hex, clrNode) {
+      if (!hex || !clrNode) return hex;
+      let r = parseInt(hex.slice(1, 3), 16);
+      let g = parseInt(hex.slice(3, 5), 16);
+      let b = parseInt(hex.slice(5, 7), 16);
+
+      const lumMod = getByLocalName(clrNode, 'lumMod')[0];
+      const lumOff = getByLocalName(clrNode, 'lumOff')[0];
+      const tint = getByLocalName(clrNode, 'tint')[0];
+      const shade = getByLocalName(clrNode, 'shade')[0];
+
+      if (tint && tint.getAttribute('val')) {
+        const t = parseInt(tint.getAttribute('val'), 10) / 100000;
+        r = Math.round(r * t + 255 * (1 - t));
+        g = Math.round(g * t + 255 * (1 - t));
+        b = Math.round(b * t + 255 * (1 - t));
+      }
+      if (shade && shade.getAttribute('val')) {
+        const s = parseInt(shade.getAttribute('val'), 10) / 100000;
+        r = Math.round(r * s);
+        g = Math.round(g * s);
+        b = Math.round(b * s);
+      }
+      if (lumMod && lumMod.getAttribute('val')) {
+        const m = parseInt(lumMod.getAttribute('val'), 10) / 100000;
+        r = Math.min(255, Math.round(r * m));
+        g = Math.min(255, Math.round(g * m));
+        b = Math.min(255, Math.round(b * m));
+      }
+      if (lumOff && lumOff.getAttribute('val')) {
+        const o = (parseInt(lumOff.getAttribute('val'), 10) / 100000) * 255;
+        r = Math.min(255, Math.max(0, Math.round(r + o)));
+        g = Math.min(255, Math.max(0, Math.round(g + o)));
+        b = Math.min(255, Math.max(0, Math.round(b + o)));
+      }
+
+      return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+    }
+
     function extractColorFromNode(node, themeColors) {
       if (!node) return null;
       const srgb = getByLocalName(node, 'srgbClr')[0];
-      if (srgb && srgb.getAttribute('val')) return '#' + srgb.getAttribute('val');
+      if (srgb && srgb.getAttribute('val')) {
+        return applyColorTransform('#' + srgb.getAttribute('val'), srgb);
+      }
 
       const scheme = getByLocalName(node, 'schemeClr')[0];
       if (scheme && scheme.getAttribute('val')) {
         const key = scheme.getAttribute('val');
         const mapAlias = { bg1: 'lt1', tx1: 'dk1', bg2: 'lt2', tx2: 'dk2' };
         const resolvedKey = mapAlias[key] || key;
-        if (themeColors[resolvedKey]) return themeColors[resolvedKey];
+        if (themeColors[resolvedKey]) {
+          return applyColorTransform(themeColors[resolvedKey], scheme);
+        }
       }
       return null;
+    }
+
+    function applyFillStyle(ctx, containerNode, themeColors, x, y, w, h) {
+      if (!containerNode) return false;
+      const solidFill = getByLocalName(containerNode, 'solidFill')[0];
+      if (solidFill) {
+        const col = extractColorFromNode(solidFill, themeColors);
+        if (col) {
+          ctx.fillStyle = col;
+          return true;
+        }
+      }
+
+      const gradFill = getByLocalName(containerNode, 'gradFill')[0];
+      if (gradFill) {
+        const gsList = getByLocalName(gradFill, 'gs');
+        if (gsList.length >= 2) {
+          const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+          gsList.forEach(gs => {
+            const pos = Math.min(1, Math.max(0, parseInt(gs.getAttribute('pos') || '0', 10) / 100000));
+            const col = extractColorFromNode(gs, themeColors) || '#FFFFFF';
+            grad.addColorStop(pos, col);
+          });
+          ctx.fillStyle = grad;
+          return true;
+        }
+      }
+      return false;
     }
 
     async function extractThemeColors(zip) {
@@ -904,12 +978,25 @@
       return defaults;
     }
 
+    function drawShapeGeometry(ctx, geomType, x, y, w, h) {
+      ctx.beginPath();
+      if (geomType === 'ellipse') {
+        ctx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
+      } else if (geomType === 'roundRect') {
+        const r = Math.min(w, h) * 0.12;
+        ctx.roundRect(x, y, w, h, r);
+      } else {
+        ctx.rect(x, y, w, h);
+      }
+      ctx.fill();
+    }
+
     async function drawXmlLayer(ctx, zip, xmlPath, relMap, themeColors, slideW, slideH, isBackgroundLayer) {
       if (!xmlPath || !zip.files[xmlPath]) return;
       const xmlText = await zip.files[xmlPath].async('text');
       const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
 
-      // 1. Cek Background (<p:bg>)
+      // 1. Background
       const bg = getByLocalName(doc, 'bg')[0];
       if (bg) {
         const blipFill = getByLocalName(bg, 'blipFill')[0];
@@ -924,22 +1011,16 @@
             const img = await loadImage(`data:${mime};base64,${base64}`);
             ctx.drawImage(img, 0, 0, 1280, 720);
           }
-        } else {
-          const solidFill = getByLocalName(bg, 'solidFill')[0] || getByLocalName(bg, 'bgRef')[0];
-          const bgColor = extractColorFromNode(solidFill, themeColors);
-          if (bgColor) {
-            ctx.fillStyle = bgColor;
-            ctx.fillRect(0, 0, 1280, 720);
-          }
+        } else if (applyFillStyle(ctx, bg, themeColors, 0, 0, 1280, 720)) {
+          ctx.fillRect(0, 0, 1280, 720);
         }
       }
 
-      // 2. Render Elemen Visual Secara Berurutan di dalam spTree (Shapes & Gambar)
+      // 2. Elemen Visual
       const spTree = getByLocalName(doc, 'spTree')[0];
       if (!spTree) return;
 
       for (const node of Array.from(spTree.children)) {
-        // Skip placeholder kosong di layer master/layout
         if (isBackgroundLayer && getByLocalName(node, 'ph').length > 0) continue;
 
         if (node.localName === 'pic') {
@@ -972,33 +1053,31 @@
           const w = extEl ? (parseInt(extEl.getAttribute('cx') || '0', 10) / slideW) * 1280 : 0;
           const h = extEl ? (parseInt(extEl.getAttribute('cy') || '0', 10) / slideH) * 720 : 0;
 
-          // Gambar warna isi Shape (kotak/banner/card) jika ada solidFill di spPr
           const spPr = getByLocalName(node, 'spPr')[0];
-          const shapeFill = spPr ? getByLocalName(spPr, 'solidFill')[0] : null;
-          if (shapeFill && w > 0 && h > 0) {
-            const fillColor = extractColorFromNode(shapeFill, themeColors);
-            if (fillColor) {
-              ctx.fillStyle = fillColor;
-              ctx.fillRect(x, y, w, h);
-            }
+          const prstGeom = spPr ? getByLocalName(spPr, 'prstGeom')[0]?.getAttribute('prst') : 'rect';
+
+          if (spPr && w > 0 && h > 0 && applyFillStyle(ctx, spPr, themeColors, x, y, w, h)) {
+            drawShapeGeometry(ctx, prstGeom, x, y, w, h);
           }
 
-          // Gambar Teks di dalam Shape
           const paragraphs = getByLocalName(node, 'p');
           if (!paragraphs.length) continue;
 
-          let cursorY = y + 8;
+          let cursorY = y + 10;
           for (const p of paragraphs) {
             const runs = getByLocalName(p, 'r');
             const plainTexts = getByLocalName(p, 't').map(t => t.textContent).join('');
             if (!plainTexts.trim()) {
-              cursorY += 14;
+              cursorY += 12;
               continue;
             }
 
+            const pPr = getByLocalName(p, 'pPr')[0];
+            const algn = pPr?.getAttribute('algn') || 'l';
+
             const firstRPr = runs[0] ? getByLocalName(runs[0], 'rPr')[0] : getByLocalName(p, 'defRPr')[0];
             const szAttr = firstRPr?.getAttribute('sz');
-            const fontSize = szAttr ? Math.max(14, Math.min(64, Math.round((parseInt(szAttr, 10) / 100) * 1.32))) : 24;
+            const fontSize = szAttr ? Math.max(13, Math.min(68, Math.round((parseInt(szAttr, 10) / 100) * 1.32))) : 24;
             const isBold = firstRPr?.getAttribute('b') === '1' ? '700' : '500';
             const txtColor = extractColorFromNode(firstRPr, themeColors) || '#1E293B';
 
@@ -1006,8 +1085,20 @@
             ctx.font = `${isBold} ${fontSize}px Inter, sans-serif`;
             ctx.textBaseline = 'top';
 
-            const boxW = w > 40 ? w - 16 : 1140;
-            cursorY = wrapCanvasText(ctx, plainTexts, x + 8, cursorY, boxW, fontSize * 1.28);
+            const boxW = w > 30 ? w - 16 : 1140;
+            let textX = x + 8;
+            if (algn === 'ctr') {
+              ctx.textAlign = 'center';
+              textX = x + (w > 30 ? w / 2 : 640);
+            } else if (algn === 'r') {
+              ctx.textAlign = 'right';
+              textX = x + (w > 30 ? w - 8 : 1200);
+            } else {
+              ctx.textAlign = 'left';
+            }
+
+            cursorY = wrapCanvasText(ctx, plainTexts, textX, cursorY, boxW, fontSize * 1.28);
+            ctx.textAlign = 'left';
           }
         }
       }
@@ -1018,7 +1109,6 @@
       const zip = await JSZip.loadAsync(arrayBuffer);
       const themeColors = await extractThemeColors(zip);
 
-      // Baca ukuran slide asli dari presentation.xml (default 16:9 EMU)
       let slideW = 12192000;
       let slideH = 6858000;
       if (zip.files['ppt/presentation.xml']) {
@@ -1047,7 +1137,6 @@
         canvas.height = 720;
         const ctx = canvas.getContext('2d');
 
-        // Latar dasar terang standar PowerPoint (bukan hitam pekat)
         ctx.fillStyle = themeColors.lt1 || '#FFFFFF';
         ctx.fillRect(0, 0, 1280, 720);
 
@@ -1058,19 +1147,16 @@
           const layoutRels = await getRelsMap(zip, layoutEntry.target);
           const masterEntry = Object.values(layoutRels).find(r => r.type.includes('slideMaster'));
 
-          // Layer 1: Slide Master
           if (masterEntry && masterEntry.target) {
             const masterRels = await getRelsMap(zip, masterEntry.target);
             await drawXmlLayer(ctx, zip, masterEntry.target, masterRels, themeColors, slideW, slideH, true);
           }
-          // Layer 2: Slide Layout
           await drawXmlLayer(ctx, zip, layoutEntry.target, layoutRels, themeColors, slideW, slideH, true);
         }
 
-        // Layer 3: Konten Slide Utama
         await drawXmlLayer(ctx, zip, slidePath, slideRels, themeColors, slideW, slideH, false);
 
-        renderedSlides.push(canvas.toDataURL('image/jpeg', 0.92));
+        renderedSlides.push(canvas.toDataURL('image/jpeg', 0.94));
       }
 
       return renderedSlides;
@@ -1092,29 +1178,32 @@
         const testLine = line + words[n] + ' ';
         const metrics = ctx.measureText(testLine);
         if (metrics.width > maxWidth && n > 0) {
-          ctx.fillText(line, x, y);
+          ctx.fillText(line.trim(), x, y);
           line = words[n] + ' ';
           y += lineHeight;
         } else {
           line = testLine;
         }
       }
-      ctx.fillText(line, x, y);
+      ctx.fillText(line.trim(), x, y);
       return y + lineHeight;
     }
 
+    // Preview HD (960px, kualitas 0.85) agar jernih di layar HP
     function createMobilePreviewThumbnail(dataUrl) {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const targetW = 480;
-          const targetH = Math.round((img.height / img.width) * targetW) || 270;
+          const targetW = 960;
+          const targetH = Math.round((img.height / img.width) * targetW) || 540;
           canvas.width = targetW;
           canvas.height = targetH;
           const ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
           ctx.drawImage(img, 0, 0, targetW, targetH);
-          resolve(canvas.toDataURL('image/jpeg', 0.65));
+          resolve(canvas.toDataURL('image/jpeg', 0.85));
         };
         img.onerror = () => resolve(dataUrl);
         img.src = dataUrl;
@@ -1183,13 +1272,13 @@
               const pdfThumbs = [];
               for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
                 const page = await pdf.getPage(pageNum);
-                const viewport = page.getViewport({ scale: 1.8 });
+                const viewport = page.getViewport({ scale: 2.0 });
                 const canvas = document.createElement('canvas');
                 const ctx = canvas.getContext('2d');
                 canvas.width = viewport.width;
                 canvas.height = viewport.height;
                 await page.render({ canvasContext: ctx, viewport }).promise;
-                const fullData = canvas.toDataURL('image/jpeg', 0.88);
+                const fullData = canvas.toDataURL('image/jpeg', 0.92);
                 pdfSlides.push(fullData);
                 pdfThumbs.push(await createMobilePreviewThumbnail(fullData));
               }
